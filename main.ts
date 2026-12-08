@@ -89,6 +89,14 @@ function parseAddress(raw, slot) {
   }
   checkHandle(segments[0], where);
   const id = checkId(segments[2], where);
+  // Canonical-form gate: the URL parser silently normalizes several
+  // spellings (uppercase host, explicit default port, dot segments,
+  // trailing slash, alternate X hosts). Rebuild the one accepted spelling
+  // from the parsed segments and require the raw text to match it exactly.
+  const canonical = `https://x.com/${segments[0]}/status/${segments[2]}`;
+  if (raw !== canonical) {
+    reject(`${where} is not in canonical form (expected ${canonical}): ${raw}`);
+  }
   return { handle: segments[0].toLowerCase(), id };
 }
 
